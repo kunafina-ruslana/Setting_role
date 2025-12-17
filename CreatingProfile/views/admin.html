@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель администратора</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
+   
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Панель администратора</h1>
+            <div class="nav-links">
+                <a href="/user" class="nav-link">Пользователь</a>
+                <a href="/moderator" class="nav-link">Модератор</a>
+                <a href="/admin" class="nav-link active">Администратор</a>
+            </div>
+            <div class="user-info">
+                <img id="currentUserAvatar" class="user-avatar" src="" alt="Avatar">
+                <div>
+                    <div id="currentUserName"></div>
+                    <div id="currentUserRole" class="role-badge"></div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="main-content">
+                <h2>Управление пользователями</h2>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Всего пользователей</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="regularUsers">0</div>
+                        <div class="stat-label">Обычные пользователи</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="moderatorUsers">0</div>
+                        <div class="stat-label">Модераторы</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="adminUsers">0</div>
+                        <div class="stat-label">Администраторы</div>
+                    </div>
+                </div>
+                
+                <div class="alert" id="alertMessage"></div>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Поиск пользователей..." oninput="filterUsers()">
+                </div>
+                
+                <div class="table-container">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Пользователь</th>
+                                <th>Email</th>
+                                <th>Роль</th>
+                                <th>Дата регистрации</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <h2>Создать пользователя</h2>
+                <form id="createUserForm">
+                    <div class="form-group">
+                        <label for="createName">Имя:</label>
+                        <input type="text" id="createName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="createEmail">Email:</label>
+                        <input type="email" id="createEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="createPassword">Пароль:</label>
+                        <input type="password" id="createPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="createRole">Роль:</label>
+                        <select id="createRole">
+                            <option value="USER">Пользователь</option>
+                            <option value="MODERATOR">Модератор</option>
+                            <option value="ADMIN">Администратор</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-create">Создать пользователя</button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <h3>Редактировать пользователя</h3>
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <div class="form-group">
+                        <label for="editName">Имя:</label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">Email:</label>
+                        <input type="email" id="editEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editRole">Роль:</label>
+                        <select id="editRole">
+                            <option value="USER">Пользователь</option>
+                            <option value="MODERATOR">Модератор</option>
+                            <option value="ADMIN">Администратор</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPassword">Новый пароль (оставьте пустым, если не меняете):</label>
+                        <input type="password" id="editPassword">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-confirm">Сохранить</button>
+                        <button type="button" class="btn btn-cancel" onclick="closeEditModal()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div id="deleteModal" class="modal">
+            <div class="modal-content">
+                <h3>Подтверждение удаления</h3>
+                <p>Вы уверены, что хотите удалить пользователя <span id="deleteUserName"></span>?</p>
+                <div class="modal-actions">
+                    <button class="btn btn-danger" onclick="confirmDelete()">Удалить</button>
+                    <button class="btn btn-cancel" onclick="closeDeleteModal()">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let users = [];
+        let userToDelete = null;
+        let isSuperAdmin = false;
+        
+        async function loadCurrentUser() {
+            try {
+                const response = await fetch('/api/current-user');
+                if (!response.ok) {
+                    window.location.href = '/login';
+                    return;
+                }
+                currentUser = await response.json();
+                
+                isSuperAdmin = currentUser.role === 'SUPER_ADMIN';
+                
+                document.getElementById('currentUserName').textContent = currentUser.name;
+                document.getElementById('currentUserRole').textContent = currentUser.role;
+                
+                if (currentUser.profileImage) {
+                    document.getElementById('currentUserAvatar').src = currentUser.profileImage;
+                }
+                
+                if (isSuperAdmin) {
+                    const roleSelect = document.getElementById('editRole');
+                    const createRoleSelect = document.getElementById('createRole');
+                    
+                    if (isSuperAdmin) {
+                        roleSelect.innerHTML = `
+                            <option value="USER">Пользователь</option>
+                            <option value="MODERATOR">Модератор</option>
+                            <option value="ADMIN">Администратор</option>
+                            <option value="SUPER_ADMIN">Супер Админ</option>
+                        `;
+                        createRoleSelect.innerHTML = `
+                            <option value="USER">Пользователь</option>
+                            <option value="MODERATOR">Модератор</option>
+                            <option value="ADMIN">Администратор</option>
+                            <option value="SUPER_ADMIN">Супер Админ</option>
+                        `;
+                    }
+                }
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+        
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/users');
+                users = await response.json();
+                
+                updateStats();
+                renderUsersTable(users);
+            } catch (error) {
+                showAlert('Ошибка загрузки пользователей', 'error');
+            }
+        }
+        
+        function updateStats() {
+            const regularUsers = users.filter(u => u.role === 'USER').length;
+            const moderatorUsers = users.filter(u => u.role === 'MODERATOR').length;
+            const adminUsers = users.filter(u => u.role === 'ADMIN').length;
+            const superAdminUsers = users.filter(u => u.role === 'SUPER_ADMIN').length;
+            
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('regularUsers').textContent = regularUsers;
+            document.getElementById('moderatorUsers').textContent = moderatorUsers;
+            document.getElementById('adminUsers').textContent = adminUsers + (isSuperAdmin ? superAdminUsers : 0);
+        }
+        
+        function renderUsersTable(usersToRender) {
+            const tableBody = document.getElementById('usersTableBody');
+            tableBody.innerHTML = '';
+            
+            usersToRender.forEach(user => {
+                const row = document.createElement('tr');
+                
+                let roleClass = '';
+                switch(user.role) {
+                    case 'USER': roleClass = 'role-user'; break;
+                    case 'MODERATOR': roleClass = 'role-moderator'; break;
+                    case 'ADMIN': roleClass = 'role-admin'; break;
+                    case 'SUPER_ADMIN': roleClass = 'role-super-admin'; break;
+                }
+                
+                const canEdit = isSuperAdmin || (user.role !== 'SUPER_ADMIN' && user.id !== currentUser.id);
+                const canDelete = isSuperAdmin ? user.id !== currentUser.id : (user.role !== 'SUPER_ADMIN' && user.id !== currentUser.id);
+                
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>
+                        <img src="${user.profileImage || 'https://via.placeholder.com/40'}" 
+                             alt="${user.name}" 
+                             class="user-avatar-small">
+                        ${user.name}
+                    </td>
+                    <td>${user.email}</td>
+                    <td><span class="role-badge-small ${roleClass}">${user.role}</span></td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <div class="action-buttons">
+                            ${canEdit ? 
+                                `<button class="btn btn-edit" onclick="openEditModal('${user.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>` : 
+                                `<button class="btn btn-edit" disabled>
+                                    <i class="fas fa-edit"></i>
+                                </button>`
+                            }
+                            ${canDelete ? 
+                                `<button class="btn btn-delete" onclick="openDeleteModal('${user.id}', '${user.name}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>` :
+                                `<button class="btn btn-delete" disabled>
+                                    <i class="fas fa-trash"></i>
+                                </button>`
+                            }
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredUsers = users.filter(user => 
+                user.name.toLowerCase().includes(searchTerm) ||
+                user.email.toLowerCase().includes(searchTerm) ||
+                user.role.toLowerCase().includes(searchTerm)
+            );
+            renderUsersTable(filteredUsers);
+        }
+        
+        async function openEditModal(userId) {
+            try {
+                const response = await fetch(`/api/users/${userId}`);
+                const user = await response.json();
+                
+                document.getElementById('editUserId').value = user.id;
+                document.getElementById('editName').value = user.name;
+                document.getElementById('editEmail').value = user.email;
+                document.getElementById('editRole').value = user.role;
+                
+                document.getElementById('editModal').style.display = 'flex';
+            } catch (error) {
+                showAlert('Ошибка загрузки данных пользователя', 'error');
+            }
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('editUserForm').reset();
+        }
+        
+        document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userId = document.getElementById('editUserId').value;
+            const formData = new FormData();
+            
+            formData.append('name', document.getElementById('editName').value);
+            formData.append('email', document.getElementById('editEmail').value);
+            formData.append('role', document.getElementById('editRole').value);
+            
+            const password = document.getElementById('editPassword').value;
+            if (password) {
+                formData.append('password', password);
+            }
+            
+            try {
+                const response = await fetch(`/api/users/${userId}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    showAlert('Изменения сохранены', 'success');
+                    closeEditModal();
+                    loadUsers();
+                } else {
+                    const error = await response.json();
+                    showAlert(error.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Ошибка сохранения изменений', 'error');
+            }
+        });
+        
+        document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('createName').value);
+            formData.append('email', document.getElementById('createEmail').value);
+            formData.append('password', document.getElementById('createPassword').value);
+            formData.append('role', document.getElementById('createRole').value);
+            
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const user = await response.json();
+                    showAlert(`Пользователь ${user.name} создан`, 'success');
+                    document.getElementById('createUserForm').reset();
+                    loadUsers();
+                } else {
+                    const error = await response.json();
+                    showAlert(error.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Ошибка создания пользователя', 'error');
+            }
+        });
+        
+        function openDeleteModal(userId, userName) {
+            userToDelete = userId;
+            document.getElementById('deleteUserName').textContent = userName;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+        
+        function closeDeleteModal() {
+            userToDelete = null;
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+        
+        async function confirmDelete() {
+            try {
+                const response = await fetch(`/api/users/${userToDelete}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showAlert('Пользователь удален', 'success');
+                    loadUsers();
+                } else {
+                    const error = await response.json();
+                    showAlert(error.error, 'error');
+                }
+                closeDeleteModal();
+            } catch (error) {
+                showAlert('Ошибка удаления пользователя', 'error');
+                closeDeleteModal();
+            }
+        }
+        
+        async function logout() {
+            try {
+                const response = await fetch('/logout', { method: 'POST' });
+                const data = await response.json();
+                window.location.href = data.redirect;
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alert = document.getElementById('alertMessage');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+        
+        window.onload = async () => {
+            await loadCurrentUser();
+            await loadUsers();
+        };
+    </script>
+</body>
+</html>

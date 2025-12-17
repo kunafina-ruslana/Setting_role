@@ -1,0 +1,729 @@
+/* ========== ОБЩИЕ СТИЛИ ========== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    height: 100vh;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.header {
+    background: white;
+    padding: 16px 32px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.nav-links {
+    display: flex;
+    gap: 16px;
+}
+
+.nav-link {
+    color: #4a5568;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    transition: background 0.3s;
+}
+
+.nav-link:hover {
+    background: #f7fafc;
+}
+
+.nav-link.active {
+    background: var(--primary-color, #4299e1);
+    color: white;
+}
+
+.logout-btn {
+    background: #e53e3e;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.logout-btn:hover {
+    background: #c53030;
+}
+
+.role-badge {
+    background: var(--primary-color, #4299e1);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 14px;
+}
+
+.content {
+    background: white;
+    padding: 32px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+h1, h2, h3 {
+    color: #2d3748;
+    margin-bottom: 16px;
+}
+
+h1 {
+    font-size: 24px;
+}
+
+h2 {
+    font-size: 20px;
+}
+
+h3 {
+    font-size: 16px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #4a5568;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color, #4299e1);
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.btn-edit {
+    background: #4299e1;
+    color: white;
+}
+
+.btn-delete {
+    background: #e53e3e;
+    color: white;
+}
+
+.btn-create {
+    background: #48bb78;
+    color: white;
+}
+
+.btn-save {
+    background: #48bb78;
+    color: white;
+}
+
+.btn-cancel {
+    background: #a0aec0;
+    color: white;
+}
+
+.btn-confirm {
+    background: #48bb78;
+    color: white;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ========== МОДАЛЬНЫЕ ОКНА ========== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 32px;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+    margin-top: 32px;
+}
+
+.alert {
+    padding: 16px;
+    border-radius: 5px;
+    margin-bottom: 16px;
+    display: none;
+}
+
+.alert-success {
+    background: #c6f6d5;
+    color: #22543d;
+    border: 1px solid #9ae6b4;
+}
+
+.alert-error {
+    background: #fed7d7;
+    color: #742a2a;
+    border: 1px solid #fc8181;
+}
+
+.alert-warning {
+    background: #feebc8;
+    color: #744210;
+    border: 1px solid #fbd38d;
+}
+
+.alert-info {
+    background: #bee3f8;
+    color: #2c5282;
+    border: 1px solid #90cdf4;
+}
+
+.role-badge-small {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.role-user { background: #4299e1; color: white; }
+.role-moderator { background: #ed8936; color: white; }
+.role-admin { background: #9f7aea; color: white; }
+.role-super-admin { background: #f56565; color: white; }
+
+/* ========== КАРТОЧКИ ПОЛЬЗОВАТЕЛЕЙ ========== */
+.user-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 24px;
+    transition: all 0.3s;
+}
+
+.user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+}
+
+.user-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.user-card-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-card-info h3 {
+    color: #2d3748;
+    margin-bottom: 4px;
+    font-size: 18px;
+}
+
+.user-card-info p {
+    color: #718096;
+    font-size: 14px;
+}
+
+.user-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* ========== СТАТИСТИКА ========== */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: #f7fafc;
+    padding: 24px;
+    border-radius: 8px;
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--primary-color, #4299e1);
+}
+
+.stat-label {
+    color: #718096;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.table-container {
+    margin: 15px 0;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th {
+    background: #f7fafc;
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #4a5568;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+td {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tr:hover {
+    background: #f7fafc;
+}
+
+.user-avatar-small {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 8px;
+}
+
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.avatar-preview {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.avatar-upload {
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.file-input {
+    display: none;
+}
+
+.file-label {
+    display: inline-block;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.search-box {
+    margin-bottom: 16px;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--primary-color, #4299e1);
+    border-radius: 50%;
+}
+
+.login-page {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+}
+
+.login-container {
+    background: white;
+    padding: 32px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+
+.login-btn {
+    width: 100%;
+    padding: 12px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: background 0.3s;
+}
+
+.login-btn:hover {
+    background: #5a67d8;
+}
+
+.login-btn:disabled {
+    background: #a0aec0;
+    cursor: not-allowed;
+}
+
+.error-message {
+    color: #e53e3e;
+    text-align: center;
+    margin-top: 16px;
+    min-height: 24px;
+    font-size: 14px;
+}
+
+.test-users {
+    margin-top: 32px;
+    padding: 16px;
+    background: #f7fafc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.test-users h3 {
+    margin-top: 0;
+    color: #4a5568;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.test-user {
+    margin-bottom: 8px;
+    color: #718096;
+    padding: 4px 0;
+}
+
+.test-user:last-child {
+    margin-bottom: 0;
+}
+
+.user-page {
+    min-height: 100vh;
+}
+
+.user-page .nav-link.active {
+    background: #4299e1;
+}
+
+.user-page .role-badge {
+    background: #4299e1;
+}
+
+.user-page .stat-value {
+    color: #4299e1;
+}
+
+.user-page .btn-edit,
+.user-page .btn-save,
+.user-page .file-label {
+    background: #4299e1;
+}
+
+.user-page .btn-edit:hover,
+.user-page .btn-save:hover,
+.user-page .file-label:hover {
+    background: #3182ce;
+}
+
+.user-page .form-group input:focus,
+.user-page .form-group select:focus {
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+}
+
+.user-page .profile-avatar,
+.user-page .avatar-preview {
+    border-color: #4299e1;
+}
+
+.user-page .content {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 32px;
+}
+
+.user-page .profile-sidebar {
+    border-right: 1px solid #e2e8f0;
+    padding-right: 32px;
+}
+
+.user-page .profile-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.user-page .profile-name {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2d3748;
+    margin-bottom: 8px;
+}
+
+.user-page .profile-email {
+    color: #718096;
+    margin-bottom: 16px;
+}
+
+.user-page .profile-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.user-page .profile-stat {
+    text-align: center;
+    padding: 16px;
+    background: #f7fafc;
+    border-radius: 8px;
+}
+
+.user-page .users-section {
+    padding-left: 16px;
+}
+
+.user-page .users-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 24px;
+    margin-top: 16px;
+}
+
+.user-page .edit-profile-btn {
+    width: 100%;
+    background: #4299e1;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+}
+
+.user-page .edit-profile-btn:hover {
+    background: #3182ce;
+}
+
+.moderator-page {
+    min-height: 100vh;
+}
+
+.moderator-page .nav-link.active {
+    background: #ed8936;
+}
+
+.moderator-page .role-badge {
+    background: #ed8936;
+}
+
+.moderator-page .stat-value {
+    color: #ed8936;
+}
+
+.moderator-page .btn-confirm {
+    background: #ed8936;
+}
+
+.moderator-page .btn-confirm:hover {
+    background: #dd6b20;
+}
+
+.moderator-page .form-group input:focus,
+.moderator-page .form-group select:focus {
+    border-color: #ed8936;
+    box-shadow: 0 0 0 3px rgba(237, 137, 54, 0.1);
+}
+
+.moderator-page .users-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+}
+
+
+.moderator-page .modal-actions .btn {
+    min-width: 100px;
+}
+
+.admin-page {
+    min-height: 100vh;
+}
+
+.admin-page .nav-link.active {
+    background: #9f7aea;
+}
+
+.admin-page .role-badge {
+    background: #9f7aea;
+}
+
+.admin-page .stat-value {
+    color: #9f7aea;
+}
+
+.admin-page .btn-create,
+.admin-page .btn-confirm {
+    background: #9f7aea;
+}
+
+.admin-page .btn-create:hover,
+.admin-page .btn-confirm:hover {
+    background: #805ad5;
+}
+
+.admin-page .form-group input:focus,
+.admin-page .form-group select:focus {
+    border-color: #9f7aea;
+    box-shadow: 0 0 0 3px rgba(159, 122, 234, 0.1);
+}
+
+.admin-page .content {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 32px;
+}
+
+.admin-page .main-content {
+    overflow: hidden;
+}
+
+.admin-page .sidebar {
+    height: fit-content;
+}
+
+.admin-page .action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-page .action-buttons .btn {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.admin-page .btn-create {
+    width: 100%;
+    padding: 12px;
+    margin-top: 16px;
+}
+
+.admin-page.super-admin .super-admin-only {
+    display: block;
+}
+
+.admin-page.super-admin #editRole option[value="SUPER_ADMIN"],
+.admin-page.super-admin #createRole option[value="SUPER_ADMIN"] {
+    color: #f56565;
+    font-weight: bold;
+}

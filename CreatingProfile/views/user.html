@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пользователь</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
+   
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Панель пользователя</h1>
+            <div class="nav-links">
+                <a href="/user" class="nav-link">Главная</a>
+            </div>
+            <div class="user-info">
+                <img id="currentUserAvatar" class="user-avatar" src="" alt="Avatar">
+                <div>
+                    <div id="currentUserName"></div>
+                    <div id="currentUserRole" class="role-badge"></div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <h2>Все пользователи</h2>
+            <div class="users-list" id="usersList"></div>
+            
+            <div id="editForm" class="edit-form">
+                <h3>Редактировать профиль</h3>
+                <form id="editUserForm" enctype="multipart/form-data">
+                    <input type="hidden" id="editUserId">
+                    <div class="form-group">
+                        <label for="editName">Имя:</label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">Email:</label>
+                        <input type="email" id="editEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPassword">Новый пароль (оставьте пустым, если не меняете):</label>
+                        <input type="password" id="editPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="editProfileImage">Фото профиля:</label>
+                        <input type="file" id="editProfileImage" accept="image/*">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-save">Сохранить</button>
+                        <button type="button" class="btn btn-cancel" onclick="cancelEdit()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        
+        async function loadCurrentUser() {
+            try {
+                const response = await fetch('/api/current-user');
+                if (!response.ok) {
+                    window.location.href = '/login';
+                    return;
+                }
+                currentUser = await response.json();
+                
+                document.getElementById('currentUserName').textContent = currentUser.name;
+                document.getElementById('currentUserRole').textContent = currentUser.role;
+                
+                if (currentUser.profileImage) {
+                    document.getElementById('currentUserAvatar').src = currentUser.profileImage;
+                }
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+        
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                
+                const usersList = document.getElementById('usersList');
+                usersList.innerHTML = '';
+                
+                users.forEach(user => {
+                    const userCard = document.createElement('div');
+                    userCard.className = 'user-card';
+                    
+                    let roleClass = '';
+                    switch(user.role) {
+                        case 'USER': roleClass = 'role-user'; break;
+                        case 'MODERATOR': roleClass = 'role-moderator'; break;
+                        case 'ADMIN': roleClass = 'role-admin'; break;
+                        case 'SUPER_ADMIN': roleClass = 'role-super-admin'; break;
+                    }
+                    
+                    userCard.innerHTML = `
+                        <div class="user-card-header">
+                            <img src="${user.profileImage || 'https://via.placeholder.com/60'}" 
+                                 alt="${user.name}" 
+                                 class="user-card-avatar">
+                            <div class="user-card-info">
+                                <h3>${user.name}</h3>
+                                <p>${user.email}</p>
+                                <span class="user-card-role ${roleClass}">${user.role}</span>
+                            </div>
+                        </div>
+                        <div class="user-actions">
+                            ${user.id === currentUser.id ? 
+                                `<button class="btn btn-edit" onclick="editUser('${user.id}')">
+                                    <i class="fas fa-edit"></i> Редактировать
+                                </button>` : 
+                                `<button class="btn" disabled>Только просмотр</button>`
+                            }
+                        </div>
+                    `;
+                    
+                    usersList.appendChild(userCard);
+                });
+            } catch (error) {
+                console.error('Ошибка загрузки пользователей:', error);
+            }
+        }
+        
+        async function editUser(userId) {
+            try {
+                const response = await fetch(`/api/users/${userId}`);
+                const user = await response.json();
+                
+                document.getElementById('editUserId').value = user.id;
+                document.getElementById('editName').value = user.name;
+                document.getElementById('editEmail').value = user.email;
+                
+                document.getElementById('editForm').style.display = 'block';
+                window.scrollTo({ top: document.getElementById('editForm').offsetTop, behavior: 'smooth' });
+            } catch (error) {
+                alert('Ошибка загрузки данных пользователя');
+            }
+        }
+        
+        function cancelEdit() {
+            document.getElementById('editForm').style.display = 'none';
+            document.getElementById('editUserForm').reset();
+        }
+        
+        document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userId = document.getElementById('editUserId').value;
+            const formData = new FormData();
+            
+            formData.append('name', document.getElementById('editName').value);
+            formData.append('email', document.getElementById('editEmail').value);
+            
+            const password = document.getElementById('editPassword').value;
+            if (password) {
+                formData.append('password', password);
+            }
+            
+            const imageFile = document.getElementById('editProfileImage').files[0];
+            if (imageFile) {
+                formData.append('profileImage', imageFile);
+            }
+            
+            try {
+                const response = await fetch(`/api/users/${userId}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    alert('Изменения сохранены');
+                    cancelEdit();
+                    loadCurrentUser();
+                    loadUsers();
+                } else {
+                    const error = await response.json();
+                    alert(error.error);
+                }
+            } catch (error) {
+                alert('Ошибка сохранения изменений');
+            }
+        });
+        
+        async function logout() {
+            try {
+                const response = await fetch('/logout', { method: 'POST' });
+                const data = await response.json();
+                window.location.href = data.redirect;
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+        
+        window.onload = async () => {
+            await loadCurrentUser();
+            await loadUsers();
+        };
+    </script>
+</body>
+</html>
